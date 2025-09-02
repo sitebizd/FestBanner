@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Festival Hello World — BizC.in</title>
+  <meta name="description" content="A festive Hello World (single-file HTML/CSS/JS) themed for popular festivals — a BizC.in mini project." />
+  <meta name="theme-color" content="#ff7a59" />
+  <meta property="og:title" content="Festival Hello World — BizC.in" />
+  <meta property="og:description" content="Celebrate with a festive Hello World! Switch festivals, colors, and confetti — all in one index.html." />
+  <style>
+    :root {
+      --bg-1: #ffecd2;  /* gradient start */
+      --bg-2: #fcb69f;  /* gradient end */
+      --fg: #1f2937;    /* text */
+      --accent: #ff7a59; /* buttons */
+      --accent-2: #b91c1c; /* emphasis */
+      --card: rgba(255,255,255,0.8);
+      --shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    /* Theme tokens will be swapped via JS by updating CSS variables */
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--fg);
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      background-attachment: fixed;
+      display: grid;
+      place-items: center;
+    }
+
+    .wrap {
+      width: min(960px, 92vw);
+      display: grid;
+      gap: 1rem;
+      align-items: center;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      font-weight: 700;
+      letter-spacing: .3px;
+      background: var(--card);
+      padding: .5rem .85rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card);
+      border-radius: 20px;
+      padding: clamp(1rem, 4vw, 2rem);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      line-height: 1.1;
+      margin: 0 0 .4rem 0;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      opacity: .85;
+      margin-bottom: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      align-items: center;
+      justify-content: center;
+      margin-top: .5rem;
+    }
+
+    select, button {
+      border: none;
+      border-radius: 12px;
+      padding: .7rem 1rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    select {
+      background: white;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), 0 6px 18px rgba(0,0,0,.10);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 6px 18px rgba(0,0,0,.18);
+      transition: transform .08s ease, filter .08s ease;
+    }
+    .btn:active { transform: translateY(1px) scale(.99); filter: brightness(.97); }
+
+    .hello {
+      display: inline-block;
+      padding: .4rem .8rem;
+      border-radius: 10px;
+      background: rgba(255,255,255,.65);
+    }
+
+    .note {
+      font-size: .9rem;
+      opacity: .8;
+      margin-top: .8rem;
+    }
+
+    footer {
+      margin-top: .8rem;
+      font-size: .9rem;
+      opacity: .9;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    }
+
+    /* Reduced motion: freeze gradients and disable confetti by default */
+    @media (prefers-reduced-motion: no-preference) {
+      body { animation: hue 18s linear infinite; }
+      @keyframes hue { to { filter: hue-rotate(360deg); } }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <main class="wrap" role="main">
+    <div class="brand" aria-label="BizC.in brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2l2.39 4.84L20 8l-4 3.9L17 18l-5-2.6L7 18l1-6.1L4 8l5.61-1.16L12 2z" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      <span>BizC.in • Festive Banner</span>
+    </div>
+
+    <section class="card" aria-live="polite">
+      <h1 id="headline">🎉 Festival!</h1>
+      <p class="subtitle" id="subtitle">Celebrate the season — pick a festival below and share the joy from <span class="hello">BizC.in</span>!</p>
+
+      <div class="controls">
+        <label for="festival" class="visually-hidden">Choose festival</label>
+        <select id="festival" aria-label="Choose a festival">
+          <option value="diwali">🪔 Diwali</option>
+          <option value="holi">🎨 Holi</option>
+          <option value="eid">🌙 Eid</option>
+          <option value="christmas">🎄 Christmas</option>
+          <option value="navratri">🕉️ Navratri</option>
+          <option value="pongal">🌾 Pongal</option>
+          <option value="newyear">🎆 New Year</option>
+        </select>
+        <button class="btn" id="confettiBtn" type="button">Toggle Confetti</button>
+        <button class="btn" id="shareBtn" type="button">Share Greeting</button>
+        <button class="btn" id="copyBtn" type="button">Copy Message</button>
+      </div>
+
+      <p class="note" id="note">Tip: Confetti respects your system's reduced-motion setting.</p>
+    </section>
+
+    <footer>
+      © <span id="year"></span> BizC.in (c) India 
+    </footer>
+  </main>
+
+  <script>
+    // --- Festival presets ---
+    const FESTIVALS = {
+      diwali:   { name: 'Diwali',    emoji: '🪔', colors: ['#ffecd2', '#fcb69f'], accent: '#ff7a59', accent2: '#b91c1c' },
+      holi:     { name: 'Holi',      emoji: '🎨', colors: ['#f6d365', '#fda085'], accent: '#ef476f', accent2: '#118ab2' },
+      eid:      { name: 'Eid',       emoji: '🌙', colors: ['#d4fc79', '#96e6a1'], accent: '#0f766e', accent2: '#155e75' },
+      christmas:{ name: 'Christmas', emoji: '🎄', colors: ['#d9e4f5', '#f0f5f9'], accent: '#0f766e', accent2: '#b91c1c' },
+      navratri: { name: 'Navratri',  emoji: '🕉️', colors: ['#fbd3e9', '#bb377d'], accent: '#7c3aed', accent2: '#ea580c' },
+      pongal:   { name: 'Pongal',    emoji: '🌾', colors: ['#a8edea', '#fed6e3'], accent: '#16a34a', accent2: '#ca8a04' },
+      newyear:  { name: 'New Year',  emoji: '🎆', colors: ['#cfd9df', '#e2ebf0'], accent: '#111827', accent2: '#6b7280' },
+    };
+
+    const el = {
+      headline: document.getElementById('headline'),
+      subtitle: document.getElementById('subtitle'),
+      festival: document.getElementById('festival'),
+      confettiBtn: document.getElementById('confettiBtn'),
+      shareBtn: document.getElementById('shareBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      note: document.getElementById('note'),
+    };
+
+    // Persisted selection
+    const saved = localStorage.getItem('festival') || 'diwali';
+    if (FESTIVALS[saved]) el.festival.value = saved;
+
+    // Apply initial theme
+    function applyTheme(key) {
+      const f = FESTIVALS[key] || FESTIVALS.diwali;
+      document.documentElement.style.setProperty('--bg-1', f.colors[0]);
+      document.documentElement.style.setProperty('--bg-2', f.colors[1]);
+      document.documentElement.style.setProperty('--accent', f.accent);
+      document.documentElement.style.setProperty('--accent-2', f.accent2);
+      el.headline.textContent = `${f.emoji} Hello, World!`;
+      el.subtitle.innerHTML = `Happy <strong style="color: var(--accent-2)">${f.name}</strong> — from <span class="hello">BizC.in</span>!`;
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', f.accent);
+    }
+
+    el.festival.addEventListener('change', () => {
+      const key = el.festival.value;
+      localStorage.setItem('festival', key);
+      applyTheme(key);
+      burstConfetti();
+    });
+
+    applyTheme(el.festival.value);
+
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // --- Confetti (tiny, dependency-free) ---
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = []; let raf = null; let running = false;
+
+    function resize() {
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    }
+    resize(); window.addEventListener('resize', resize);
+
+    function makeParticle(x, y) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 3;
+      return {
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4,
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.2,
+        life: 60 + Math.random() * 60,
+        hue: Math.floor(Math.random() * 360)
+      };
+    }
+
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.vy += 0.12; // gravity
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 1;
+        ctx.save();
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = `hsl(${p.hue} 90% 60%)`;
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+        ctx.restore();
+      });
+      particles = particles.filter(p => p.life > 0 && p.y < canvas.height + 50);
+      if (particles.length === 0) { cancelAnimationFrame(raf); raf = null; running = false; return; }
+      raf = requestAnimationFrame(step);
+    }
+
+    function startConfetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // respect motion prefs
+      running = true;
+      const centerX = canvas.width / 2, top = 0;
+      for (let i = 0; i < 220; i++) particles.push(makeParticle(centerX, top + 30));
+      if (!raf) raf = requestAnimationFrame(step);
+    }
+
+    function burstConfetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const x = canvas.width * (0.25 + Math.random() * 0.5);
+      const y = canvas.height * (0.1 + Math.random() * 0.15);
+      for (let i = 0; i < 140; i++) particles.push(makeParticle(x, y));
+      if (!raf) raf = requestAnimationFrame(step);
+    }
+
+    el.confettiBtn.addEventListener('click', () => {
+      if (running) { particles.length = 0; running = false; }
+      else { startConfetti(); }
+    });
+
+    // Fire an initial burst
+    setTimeout(burstConfetti, 400);
+
+    // --- Share & Copy ---
+    const makeMessage = () => {
+      const key = el.festival.value;
+      const { name, emoji } = FESTIVALS[key];
+      return `${emoji} Hello, World! Happy ${name} from BizC.in`;
+    };
+
+    el.shareBtn.addEventListener('click', async () => {
+      const text = makeMessage();
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Festival Hello World — BizC.in', text }); } catch (e) {}
+      } else {
+        await navigator.clipboard.writeText(text);
+        el.note.textContent = 'Copied greeting to clipboard ✔';
+      }
+    });
+
+    el.copyBtn.addEventListener('click', async () => {
+      const text = makeMessage();
+      try { await navigator.clipboard.writeText(text); el.note.textContent = 'Copied greeting to clipboard ✔'; }
+      catch { el.note.textContent = 'Copy not available — select and copy manually.'; }
+    });
+
+    // Keyboard accessibility: Enter/Space toggles confetti when focused
+    el.confettiBtn.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.confettiBtn.click(); }
+    });
+  </script>
+</body>
+</html>
